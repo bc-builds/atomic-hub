@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-test/
+salida/
+arte-bmp/
+capturas/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/firma.properties
+*.jks
+*.apk

@@ -1,0 +1,39 @@
+{
+  "name": "atomic-hub",
+  "productName": "Atomic Hub",
+  "version": "0.1.0",
+  "description": "Todas las apps Atomic en un solo sitio: instálalas y tenlas al día, en Windows y Android",
+  "author": "bc-builds",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node montar.mjs",
+    "start": "node montar.mjs && electron .",
+    "demo": "node montar.mjs && electron . --demo",
+    "tipos": "tsc --noEmit",
+    "test": "node montar.mjs --test && node --test \"dist-test/*.test.js\"",
+    "dist": "node montar.mjs && electron-builder --win dir"
+  },
+  "build": {
+    "appId": "app.atomichub",
+    "files": [
+      "dist/**"
+    ],
+    "directories": {
+      "output": "salida"
+    },
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "windows/icono.ico"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
