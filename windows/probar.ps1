@@ -40,7 +40,11 @@ Cerrar; Esperar 'al cerrar la ventana se cierra' 30 { -not (Get-Process 'Atomic 
 $falsa = New-Item -ItemType Directory -Force "$env:TEMP\falsa"
 gh release download -R bc-builds/atomic-space -p '*Instalador*.exe' -D $falsa; if ($LASTEXITCODE) { throw 'No baja Atomic Space' }
 gh release download -R bc-builds/atomic-elo -p '*Instalador*.exe' -D $falsa; if ($LASTEXITCODE) { throw 'No baja Atomic Elo' }
-Copy-Item "$env:SystemRoot\System32\charmap.exe" "$falsa\Atomic-Send-0.0.1.exe"
+# un programa mínimo que se queda abierto. Uno de Windows con otro nombre no arranca: le faltan sus textos
+$suelto = "$env:TEMP\suelto.exe"
+powershell.exe -NoProfile -Command "Add-Type -OutputType WindowsApplication -OutputAssembly '$suelto' -TypeDefinition 'class P { static void Main() { System.Threading.Thread.Sleep(600000); } }'"
+if (-not (Test-Path $suelto)) { throw 'No se ha compilado el programa de prueba' }
+Copy-Item $suelto "$falsa\Atomic-Send-0.0.1.exe"
 $servidor = Start-Process node "windows/github-falso.mjs `"$falsa`" 9124" -PassThru -WindowStyle Hidden
 $marca = "$app\resources\marca.txt"; $programas = [Environment]::GetFolderPath('Programs')
 try {
@@ -53,7 +57,7 @@ try {
   Usar abrir send; Esperar 'Send se abre' 30 { Get-Process 'Atomic Send' -ErrorAction SilentlyContinue }
 
   # sale una versión de Send y una app que el Hub no conoce
-  Copy-Item "$env:SystemRoot\System32\charmap.exe" "$falsa\Atomic-Send-0.0.2.exe"; Copy-Item "$env:SystemRoot\System32\charmap.exe" "$falsa\Atomic-Nueva-0.0.1.exe"
+  Copy-Item $suelto "$falsa\Atomic-Send-0.0.2.exe"; Copy-Item $suelto "$falsa\Atomic-Nueva-0.0.1.exe"
   Usar buscar 'Atomic Send' 'Atomic Nueva'; Captura '6-novedades'
   Usar abierta send
   Get-Process 'Atomic Send' | Stop-Process; Start-Sleep 1
